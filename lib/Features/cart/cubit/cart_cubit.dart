@@ -1,3 +1,4 @@
+import 'package:flutter_application_hungray/Core/Network/api_erorr.dart';
 import 'package:flutter_application_hungray/Features/cart/cubit/cart_states.dart';
 import 'package:flutter_application_hungray/Features/product/data/cart_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +25,13 @@ class CartCubit extends Cubit<CartState> {
       emit(
         state.copyWith(
           isLoading: false,
-          message: 'Failed to fetch cart data: $e',
+          message: switch (e is ApiErorr ? e.statusCode : null) {
+            401 => 'Log in from Profile to view your cart.',
+            403 => 'This account cannot access the cart.',
+            407 || 408 => 'The request timed out. Please try again.',
+            503 => 'Cannot reach the cart service. Please try again later.',
+            _ => 'The cart is unavailable. Please try again.',
+          },
         ),
       );
     }
@@ -36,7 +43,11 @@ class CartCubit extends Cubit<CartState> {
       await fetchCart();
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(message: 'Failed to remove item from cart: $e'));
+      emit(
+        state.copyWith(
+          message: 'Could not remove this item. Please try again.',
+        ),
+      );
     }
   }
 

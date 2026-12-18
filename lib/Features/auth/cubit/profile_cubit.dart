@@ -1,4 +1,3 @@
-import 'package:flutter_application_hungray/Core/Network/api_erorr.dart';
 import 'package:flutter_application_hungray/Features/auth/cubit/profile_states.dart';
 import 'package:flutter_application_hungray/Features/auth/data/auth_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,7 +32,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.loaded,
-          message: _messageOf(e, 'Unexpected Erorr form server'),
+          message: 'Could not refresh your profile.',
         ),
       );
     }
@@ -68,7 +67,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.loaded,
-          message: _messageOf(e, 'Failed to update profile'),
+          message: 'Could not update your profile.',
         ),
       );
     }
@@ -117,7 +116,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.loaded,
-          message: _messageOf(e, 'Failed to remove image'),
+          message: 'Could not remove your photo.',
         ),
       );
     }
@@ -128,7 +127,4 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (isClosed) return;
     emit(state.copyWith(status: ProfileStatus.loggedOut, isGuest: true));
   }
-
-  String _messageOf(Object e, String fallback) =>
-      e is ApiErorr ? e.message : fallback;
 }

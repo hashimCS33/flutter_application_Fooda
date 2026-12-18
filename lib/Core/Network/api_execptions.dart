@@ -34,7 +34,7 @@ class ApiExecptions {
       default:
         return ApiErorr(
           message: 'Unexpected error occurred please try again ',
-          statusCode: 500,
+          statusCode: statusCode ?? 500,
         );
     }
   }

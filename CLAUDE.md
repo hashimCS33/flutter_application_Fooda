@@ -81,3 +81,11 @@ All in `lib/Core/Constanst/app_Colors.dart`:
 - Android debug build installed on emulator-5554. Checked navigation, guest profile, login, signup, cart and history loading and error states, plus Home and cart at 320 dp. Restored the emulator display size. Live products and orders did not load, so populated flows and checkout still need runtime verification.
 - Flutter analysis reported 4 existing warnings and 18 infos with no errors. The existing counter test still fails at widget_test.dart line 19.
 - Existing risk left unchanged under the visual-only scope. Checkout can receive the string "null" before cart data arrives and calls double.parse on that value.
+
+### 2026-12-18 - Cart fetch error
+- User requested a fix for the ApiErorr cast on GET /cart. Preserve the HTTP status on empty error responses and check for ApiErorr before parsing cart JSON. Cart shows a local message and keeps checkout disabled until cart data exists.
+- Unauthenticated /api/cart returned 401 with an empty body. Verified guest cart sign-in guidance and live Home products on emulator-5554. Authenticated cart was not tested. Analysis has no errors and the existing counter test still fails.
+
+### 2026-12-18 - Hide technical errors
+- Order history now checks the API result before parsing. Removed its cross-tab snackbar and retained inline Retry. Auth, profile and cart actions use app-written failure text instead of exceptions.
+- Verified guest Home to Profile and History to Profile on Android. No exception popup appeared. Flutter analysis reported no errors.

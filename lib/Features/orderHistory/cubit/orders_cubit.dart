@@ -1,4 +1,3 @@
-import 'package:flutter_application_hungray/Core/Network/api_erorr.dart';
 import 'package:flutter_application_hungray/Features/orderHistory/cubit/orders_states.dart';
 import 'package:flutter_application_hungray/Features/orderHistory/data/order_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,7 +18,7 @@ class OrdersCubit extends Cubit<OrdersState> {
       emit(
         state.copyWith(
           isLoading: false,
-          message: e is ApiErorr ? e.message : 'Failed to fetch order history',
+          message: 'Could not load your orders.',
         ),
       );
     }

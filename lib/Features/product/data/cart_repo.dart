@@ -17,12 +17,13 @@ class CartRepo {
   ///Get Cart
 
   Future<GetCartResponse> getCartData() async {
-    try {
-      final response = await apiService.get('/cart');
-      return GetCartResponse.fromJson(response);
-    } catch (e) {
-      throw ApiErorr(message: e.toString());
+    final response = await apiService.get('/cart');
+    if (response is ApiErorr) throw response;
+    if (response is! Map<String, dynamic> ||
+        response['data'] is! Map<String, dynamic>) {
+      throw ApiErorr(message: 'Invalid cart response');
     }
+    return GetCartResponse.fromJson(response);
   }
 
   ///Remove from Cart

@@ -7,11 +7,11 @@ class OrderRepo {
 
   ///Get Order History
   Future<List<OrderModel>> getOrders() async {
-    try {
-      final response = await apiService.get('/orders');
-      return OrderHistoryResponse.fromJson(response).orders;
-    } catch (e) {
-      throw ApiErorr(message: e.toString());
+    final response = await apiService.get('/orders');
+    if (response is ApiErorr) throw response;
+    if (response is! Map<String, dynamic>) {
+      throw ApiErorr(message: 'Invalid order history response');
     }
+    return OrderHistoryResponse.fromJson(response).orders;
   }
 }

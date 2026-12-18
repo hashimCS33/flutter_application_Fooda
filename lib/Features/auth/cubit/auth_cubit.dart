@@ -1,4 +1,3 @@
-import 'package:flutter_application_hungray/Core/Network/api_erorr.dart';
 import 'package:flutter_application_hungray/Features/auth/cubit/auth_states.dart';
 import 'package:flutter_application_hungray/Features/auth/data/auth_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,7 +21,7 @@ class AuthCubit extends Cubit<AuthStates> {
       emit(AuthSuccess());
     } catch (e) {
       if (isClosed) return;
-      emit(AuthError(_messageOf(e)));
+      emit(AuthError('Could not log in. Please try again.'));
     }
   }
 
@@ -38,12 +37,9 @@ class AuthCubit extends Cubit<AuthStates> {
       emit(AuthSignupSuccess());
     } catch (e) {
       if (isClosed) return;
-      emit(AuthError(_messageOf(e)));
+      emit(AuthError('Could not create your account. Please try again.'));
     }
   }
-
-  String _messageOf(Object e) =>
-      e is ApiErorr ? e.message : 'something went wrong';
 
   @override
   Future<void> close() {

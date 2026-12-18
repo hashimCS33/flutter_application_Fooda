@@ -2,9 +2,7 @@ import 'package:flutter_application_hungray/Core/Constanst/app_Colors.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_hungray/Features/orderHistory/cubit/orders_cubit.dart';
-import 'package:flutter_application_hungray/Features/orderHistory/cubit/orders_states.dart';
 import 'package:flutter_application_hungray/shared/custom_button.dart';
-import 'package:flutter_application_hungray/shared/custom_snack.dart';
 import 'package:flutter_application_hungray/shared/custom_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -14,15 +12,7 @@ class OrderHistoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<OrdersCubit, OrdersState>(
-      listenWhen: (p, c) => c.message != null,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          CustomSnackBar(state.message!, bottom: AppSpacing.navClearance),
-        );
-      },
-      child: _buildBody(context),
-    );
+    return _buildBody(context);
   }
 
   Widget _buildBody(BuildContext context) {

@@ -65,7 +65,10 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     } catch (e) {
       if (isClosed) return;
       emit(
-        state.copyWith(isAdding: false, message: 'Failed to add to cart: $e'),
+        state.copyWith(
+          isAdding: false,
+          message: 'Could not add this item. Please try again.',
+        ),
       );
     }
   }

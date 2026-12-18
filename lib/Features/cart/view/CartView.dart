@@ -15,7 +15,9 @@ class CartView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<CartCubit, CartState>(
-      listenWhen: (p, c) => c.message != null,
+      listenWhen:
+          (p, c) =>
+              c.message != null && (c.cart?.cartData.items.isNotEmpty ?? false),
       listener: (context, state) {
         ScaffoldMessenger.of(context).showSnackBar(
           CustomSnackBar(state.message!, bottom: AppSpacing.navClearance),
@@ -109,7 +111,7 @@ class CartView extends StatelessWidget {
                                   const Gap(16),
                                   Text(
                                     failed
-                                        ? 'Couldn’t load your cart'
+                                        ? state.message!
                                         : 'Your cart is empty',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
@@ -171,16 +173,18 @@ class CartView extends StatelessWidget {
                   ),
                   child: ElevatedButton(
                     onPressed:
-                        () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => CheckoutView(
-                                  totalpric:
-                                      '${cartResponse?.cartData.total_price}',
-                                ),
-                          ),
-                        ),
+                        cartResponse == null
+                            ? null
+                            : () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => CheckoutView(
+                                      totalpric:
+                                          cartResponse.cartData.total_price,
+                                    ),
+                              ),
+                            ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
