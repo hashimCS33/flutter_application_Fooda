@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: fooda
+      POSTGRES_USER: fooda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a .env file next to this one}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U fooda -d fooda" ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Fooda.Api/Dockerfile
+    pull_policy: build
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=fooda;Username=fooda;Password=${POSTGRES_PASSWORD}"
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET (at least 32 bytes) in a .env file next to this one}
+      # Optional: creates or promotes the first admin while there is none.
+      Admin__Email: ${ADMIN_EMAIL:-}
+      Admin__Password: ${ADMIN_PASSWORD:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - api-storage:/app/wwwroot/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  api-storage:

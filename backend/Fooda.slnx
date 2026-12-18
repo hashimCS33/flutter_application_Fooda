@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fooda.Api/Fooda.Api.csproj" />
+    <Project Path="src/Fooda.Application/Fooda.Application.csproj" />
+    <Project Path="src/Fooda.Domain/Fooda.Domain.csproj" />
+    <Project Path="src/Fooda.Infrastructure/Fooda.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Fooda.Application.Tests/Fooda.Application.Tests.csproj" />
+    <Project Path="tests/Fooda.Domain.Tests/Fooda.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
