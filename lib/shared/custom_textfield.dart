@@ -50,9 +50,10 @@ class _CustomTextfildState extends State<CustomTextfild> {
       decoration: InputDecoration(
         suffixIcon:
             widget.isPassword
-                ? GestureDetector(
-                  onTap: () => _toggleObscureText(),
-                  child: Icon(
+                ? IconButton(
+                  onPressed: _toggleObscureText,
+                  tooltip: _obscureText ? "Show password" : "Hide password",
+                  icon: Icon(
                     _obscureText
                         ? CupertinoIcons.eye
                         : CupertinoIcons.eye_slash,
@@ -61,15 +62,9 @@ class _CustomTextfildState extends State<CustomTextfild> {
                 : null,
         prefixIcon:
             widget.isPassword
-                ? const Icon(Icons.lock)
-                : const Icon(Icons.email),
+                ? const Icon(Icons.lock_outline)
+                : const Icon(Icons.alternate_email),
         hintText: widget.hintText,
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
       ),
     );
   }

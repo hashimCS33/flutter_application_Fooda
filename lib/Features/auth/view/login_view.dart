@@ -16,10 +16,7 @@ class LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthCubit(),
-      child: const _LoginBody(),
-    );
+    return BlocProvider(create: (_) => AuthCubit(), child: const _LoginBody());
   }
 }
 
@@ -41,46 +38,56 @@ class _LoginBody extends StatelessWidget {
         }
 
         if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: EdgeInsets.symmetric(
+              horizontal: ((MediaQuery.sizeOf(context).width - 440) / 2).clamp(
+                20.0,
+                double.infinity,
+              ),
+            ),
             child: Form(
               key: cubit.formKey,
               child: Column(
                 children: [
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.08),
+                  Gap(
+                    (MediaQuery.sizeOf(context).height * 0.12).clamp(
+                      32.0,
+                      120.0,
+                    ),
+                  ),
                   SvgPicture.asset(
                     "assets/logo/logo.svg",
-                    colorFilter: ColorFilter.mode(
+                    colorFilter: const ColorFilter.mode(
                       AppColors.primary,
                       BlendMode.srcIn,
                     ),
-                    height: 58,
+                    height: 40,
                   ),
-                  const Gap(12),
+                  const Gap(28),
                   const Text(
-                    "Welcome Back, Discover The Fast Food",
+                    "Welcome back",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFF565656),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
+                      color: AppColors.textPrimary,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.6,
                     ),
                   ),
-                  const Gap(40),
-
+                  const Gap(20),
                   CustomUserTextField(
                     controller: cubit.emailController,
                     labelText: "Email Address",
                     keyboardType: TextInputType.emailAddress,
                   ),
-                  const Gap(14),
+                  const Gap(10),
                   CustomUserTextField(
                     controller: cubit.passwordController,
                     labelText: "Password",
@@ -101,11 +108,11 @@ class _LoginBody extends StatelessWidget {
                             );
                           }
                         },
-                        text: 'Login',
-                        color: const Color.fromARGB(255, 246, 247, 247),
+                        text: 'Log in',
+                        color: Colors.white,
                         backgroundColor: AppColors.primary,
                         width: double.infinity,
-                        height: 58,
+                        height: 54,
                         isLoading: isLoading,
                       );
                     },
@@ -117,7 +124,6 @@ class _LoginBody extends StatelessWidget {
                     children: [
                       Expanded(
                         child: SizedBox(
-                          height: 50,
                           child: CustomAuthBtn(
                             onTap: () {
                               Navigator.push(
@@ -127,41 +133,40 @@ class _LoginBody extends StatelessWidget {
                                 ),
                               );
                             },
-                            text: 'Sign Up',
+                            text: 'Sign up',
                             color: AppColors.primary,
-                            fontsize: 20,
-                            backgroundColor: Colors.white,
+                            fontsize: 16,
+                            backgroundColor: AppColors.surface,
                           ),
                         ),
                       ),
-                      const Gap(14),
+                      const Gap(10),
                       Expanded(
                         child: SizedBox(
-                          height: 50,
                           child: CustomAuthBtn(
                             onTap: () {
                               Navigator.pushAndRemoveUntil(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => const Root(),
-                                ),
+                                MaterialPageRoute(builder: (_) => const Root()),
                                 (route) => false,
                               );
                             },
                             text: 'Guest',
+                            showbroder: false,
                             color: AppColors.primary,
-                            fontsize: 20,
-                            backgroundColor: Colors.white,
+                            fontsize: 16,
+                            backgroundColor: AppColors.chip,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const Gap(30),
+                  const Gap(12),
 
                   Lottie.asset(
                     'assets/animation/hamburger.json',
-                    height: 300,
+                    height: 184,
+                    animate: !MediaQuery.disableAnimationsOf(context),
                     width: double.infinity,
                     fit: BoxFit.contain,
                   ),

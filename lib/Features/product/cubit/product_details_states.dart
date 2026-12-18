@@ -8,6 +8,8 @@ class ProductDetailsState {
   final List<int> selectedToppings;
   final List<int> selectedSideOptions;
   final bool isAdding;
+  final bool isLoading;
+  final bool hasError;
 
   /// One-off message (success or error) to be shown by the UI.
   final String? message;
@@ -19,6 +21,8 @@ class ProductDetailsState {
     this.selectedToppings = const [],
     this.selectedSideOptions = const [],
     this.isAdding = false,
+    this.isLoading = true,
+    this.hasError = false,
     this.message,
   });
 
@@ -29,6 +33,8 @@ class ProductDetailsState {
     List<int>? selectedToppings,
     List<int>? selectedSideOptions,
     bool? isAdding,
+    bool? isLoading,
+    bool? hasError,
     String? message,
   }) {
     return ProductDetailsState(
@@ -38,6 +44,8 @@ class ProductDetailsState {
       selectedToppings: selectedToppings ?? this.selectedToppings,
       selectedSideOptions: selectedSideOptions ?? this.selectedSideOptions,
       isAdding: isAdding ?? this.isAdding,
+      isLoading: isLoading ?? this.isLoading,
+      hasError: hasError ?? this.hasError,
       message: message,
     );
   }

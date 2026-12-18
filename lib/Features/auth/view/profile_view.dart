@@ -86,9 +86,9 @@ class _ProfileViewState extends State<ProfileView> {
           return;
         }
         if (state.message != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(CustomSnackBar(state.message!));
+          ScaffoldMessenger.of(context).showSnackBar(
+            CustomSnackBar(state.message!, bottom: AppSpacing.navClearance),
+          );
         }
         _fill(state.user);
       },
@@ -115,60 +115,51 @@ class _ProfileViewState extends State<ProfileView> {
             FocusScope.of(context).unfocus();
           },
           child: Scaffold(
-            backgroundColor: const Color.fromARGB(238, 255, 255, 255),
-
-            //App bar with settings icon
             appBar: AppBar(
-              toolbarHeight: 0.0,
-              backgroundColor: Colors.white,
-              elevation: 0.0,
-              scrolledUnderElevation: 0.0,
+              automaticallyImplyLeading: false,
+              title: const Text('Profile'),
+              leading: IconButton(
+                tooltip: 'Back',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(CupertinoIcons.back),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Settings',
+                  onPressed: () {},
+                  icon: SvgPicture.asset(
+                    'assets/icons/settings.svg',
+                    height: 22,
+                    colorFilter: const ColorFilter.mode(
+                      AppColors.primary,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+              ],
             ),
             body: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              padding: EdgeInsets.symmetric(
+                horizontal: ((MediaQuery.sizeOf(context).width - 520) / 2)
+                    .clamp(20.0, double.infinity),
+              ).copyWith(
+                bottom:
+                    AppSpacing.navClearance +
+                    MediaQuery.paddingOf(context).bottom,
+              ),
               child: Skeletonizer(
                 enabled: userModel == null,
                 child: Column(
                   children: [
-                    Gap(10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          icon: const Icon(
-                            CupertinoIcons.back,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: SvgPicture.asset(
-                            'assets/icons/settings.svg',
-                            height: 24,
-                            width: 24,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    Gap(20),
-
-                    // Profile picture //اكو مشكلة بعدين ارجع اله شوفه
+                    const Gap(16),
                     Center(
                       child: Container(
-                        height: 120,
-                        width: 120,
+                        height: 100,
+                        width: 100,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.grey.shade400,
-                            width: 1.5,
-                          ),
+                          border: Border.all(color: AppColors.line, width: 1.5),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(
@@ -176,7 +167,7 @@ class _ProfileViewState extends State<ProfileView> {
                           ), // الفراغ الابيض بين البوردر والصورة
                           child: ClipOval(
                             child: Container(
-                              color: Colors.grey.shade300,
+                              color: AppColors.chip,
                               child:
                                   SelectedImage != null
                                       ? Image.file(
@@ -196,73 +187,40 @@ class _ProfileViewState extends State<ProfileView> {
                                             (context, error, builder) => Icon(
                                               Icons.person,
                                               size: 60,
-                                              color: Colors.grey,
+                                              color: AppColors.primary,
                                             ),
                                       )
                                       : Icon(
                                         Icons.person,
                                         size: 60,
-                                        color: const Color.fromARGB(
-                                          255,
-                                          250,
-                                          249,
-                                          249,
-                                        ),
+                                        color: AppColors.primary,
                                       ),
                             ),
                           ),
                         ),
                       ),
                     ),
-
-                    Gap(10),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    const Gap(8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
                       children: [
-                        ElevatedButton.icon(
+                        TextButton.icon(
                           onPressed: pickImage,
-                          icon: const Icon(
-                            Icons.camera_alt_outlined,
-                            size: 18,
-                            color: Colors.white,
-                          ),
-                          label: const Text('upload image'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color.fromARGB(
-                              255,
-                              8,
-                              0,
-                              250,
-                            ),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(50),
-                            ),
-                          ),
+                          icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                          label: const Text('Upload photo'),
                         ),
-                        Gap(10),
-                        ElevatedButton.icon(
+                        TextButton.icon(
                           onPressed: removeImage,
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            size: 18,
-                            color: Colors.white,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.danger,
                           ),
-                          label: const Text('remove image'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red.shade700,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(50),
-                            ),
-                          ),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          label: const Text('Remove photo'),
                         ),
                       ],
                     ),
-                    Gap(30),
+                    const Gap(30),
 
                     // User information fields
                     SizedBox(
@@ -296,12 +254,17 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
 
                     Gap(20),
-                    Divider(
-                      color: const Color.fromARGB(255, 14, 13, 13),
-                      thickness: 1,
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        'Payment method',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    Gap(10),
-
+                    const Gap(12),
                     _editingVisa
                         ? Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -311,7 +274,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 controller: _visa,
                                 labelText: 'Visa card',
                                 keyboardType: TextInputType.number,
-                                hinttext: 'ADD VISA CARD',
+                                hinttext: 'Card number',
                               ),
                             ),
                             IconButton(
@@ -336,7 +299,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 horizontal: 16,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF161616),
+                                color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(15),
                               ),
                               child: Row(
@@ -367,7 +330,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                           .visa!
                                                           .isNotEmpty)
                                                   ? '•••• •••• •••• ${userModel.visa!.length >= 4 ? userModel.visa!.substring(userModel.visa!.length - 4) : userModel.visa}'
-                                                  : '•••• •••• •••• 2022',
+                                                  : 'Add card',
                                           fontweight: FontWeight.w400,
                                           fontsize: 13,
                                           color: Colors.white70,
@@ -375,108 +338,34 @@ class _ProfileViewState extends State<ProfileView> {
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        CustomText(
-                                          text: 'Default',
-                                          fontweight: FontWeight.w600,
-                                          fontsize: 12,
-                                          color: Colors.black87,
-                                        ),
-                                        Gap(4),
-                                        Icon(
-                                          Icons.check_circle,
-                                          size: 16,
-                                          color: AppColors.primary,
-                                        ),
-                                      ],
-                                    ),
+                                  const Icon(
+                                    Icons.edit_outlined,
+                                    color: Colors.white,
+                                    size: 20,
                                   ),
                                 ],
                               ),
                             ),
                           ),
                         ),
-                    Gap(30),
-
-                    Row(
-                      children: [
-                        // Edit profile button
-                        Expanded(
-                          child: SizedBox(
-                            height: 50,
-                            child:
-                                isLoading
-                                    ? Container(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primary,
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: const Center(
-                                        child: CupertinoActivityIndicator(
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    )
-                                    : ElevatedButton(
-                                      onPressed: updateProfileData,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.primary,
-                                        foregroundColor: Colors.white,
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'Edit Profile',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                          ),
-                        ),
-
-                        const Gap(12),
-
-                        // Logout button
-                        Expanded(
-                          child: SizedBox(
-                            height: 50,
-                            child: OutlinedButton(
-                              onPressed: logout,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.black87,
-                                side: const BorderSide(color: Colors.black87),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text(
-                                'Logout',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    const Gap(24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : updateProfileData,
+                        child:
+                            isLoading
+                                ? const CupertinoActivityIndicator(
+                                  color: AppColors.primary,
+                                )
+                                : const Text('Save changes'),
+                      ),
+                    ),
+                    const Gap(8),
+                    TextButton.icon(
+                      onPressed: logout,
+                      icon: const Icon(Icons.logout_rounded),
+                      label: const Text('Log out'),
                     ),
                   ],
                 ),
@@ -488,29 +377,39 @@ class _ProfileViewState extends State<ProfileView> {
     } else if (isGuest) {
       return Scaffold(
         body: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CustomText(
-                text: 'Geust Mode ',
-                color: AppColors.primary,
-                fontsize: 22,
-                fontweight: FontWeight.bold,
-              ),
-              Gap(20),
-              CustomAuthBtn(
-                onTap: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (c) => LoginView()),
-                  );
-                },
-                text: 'to go Login',
-                color: const Color.fromARGB(255, 250, 251, 251),
-                backgroundColor: AppColors.primary,
-              ),
-            ],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 40, 20, 96),
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  radius: 36,
+                  backgroundColor: AppColors.chip,
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                    size: 36,
+                  ),
+                ),
+                const Gap(16),
+                const Text(
+                  'Guest profile',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const Gap(20),
+                CustomAuthBtn(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (c) => LoginView()),
+                    );
+                  },
+                  text: 'Log in',
+                  width: 200,
+                  color: Colors.white,
+                  backgroundColor: AppColors.primary,
+                ),
+              ],
+            ),
           ),
         ),
       );

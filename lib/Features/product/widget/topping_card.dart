@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_hungray/Core/Constanst/app_Colors.dart';
 import 'package:flutter_application_hungray/shared/custom_text.dart';
 import 'package:gap/gap.dart';
 
@@ -6,85 +7,69 @@ class ToppingCard extends StatelessWidget {
   final String title;
   final String imageurl;
   final VoidCallback onAddTap;
-  final Color? color;
+  final bool selected;
 
   const ToppingCard({
-    this.color,
     super.key,
     required this.title,
     required this.imageurl,
     required this.onAddTap,
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    const fallback = Icon(Icons.fastfood, color: AppColors.textMuted, size: 40);
     return GestureDetector(
       onTap: onAddTap,
-      child: SizedBox(
-        width: 140,
-        height: 175,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: Stack(
-            children: [
-              Gap(8),
-              // 1. الطبقة الوسطى: الحاوية البيضاء تغطي الجزء العلوي وتنحني فوق الجوزي
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 105, // تحديد مساحة اللون الأبيض
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: color ?? Colors.white, // اللون الأبيض
-                    borderRadius: BorderRadius.circular(30),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 136,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.chip : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.line,
+            width: selected ? 2 : 1,
+          ),
+          boxShadow: AppShadows.soft,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child:
+                  imageurl.isEmpty
+                      ? fallback
+                      : Image.network(
+                        imageurl,
+                        fit: BoxFit.contain,
+                        cacheHeight:
+                            (90 * MediaQuery.devicePixelRatioOf(context))
+                                .round(),
+                        errorBuilder: (context, error, stack) => fallback,
+                      ),
+            ),
+            const Gap(AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: CustomText(
+                    text: title,
+                    color: AppColors.textPrimary,
+                    fontweight: FontWeight.w500,
+                    fontsize: 14,
+                    maxLines: 2,
                   ),
                 ),
-              ),
-
-              // 2. الطبقة العليا: صورة الطماطم (تظهر فوق الأبيض وفوق الجوزي بنفس الوقت)
-              Positioned(
-                top: 10,
-                left: 14,
-                right: 14,
-                height: 90, // ارتفاع الصورة لتغطية مساحتها بالكامل
-                child: Image.network(
-                  imageurl,
-                  fit: BoxFit.contain,
-                  errorBuilder:
-                      (context, error, stackTrace) => const Icon(
-                        Icons.fastfood,
-                        color: Colors.grey,
-                        size: 40,
-                      ),
+                Icon(
+                  selected ? Icons.check_circle : Icons.add_circle_outline,
+                  color: AppColors.primary,
+                  size: 20,
                 ),
-              ),
-
-              // 3. طبقة النصوص والزر في الأسفل (فوق الخلفية الجوزية)
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: 35,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: CustomText(
-                        text: title,
-                        color: const Color.fromARGB(255, 7, 7, 7),
-                        fontweight: FontWeight.w500,
-                        fontsize: 15,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-
-                    Gap(8),
-                  ],
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );

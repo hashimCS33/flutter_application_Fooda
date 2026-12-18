@@ -38,22 +38,18 @@ class _CustomUserTextFieldState extends State<CustomUserTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        widget.borderColor ??
-        AppColors
-            .primary; // Use the provided borderColor or default to AppColors.primary
-
+    final color = widget.borderColor ?? AppColors.primary;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: SizedBox(
         width: widget.width,
         child: TextFormField(
           keyboardType: widget.keyboardType,
           controller: widget.controller,
           obscureText: _obscureText,
-          cursorColor: Colors.black54,
+          cursorColor: AppColors.primary,
           cursorHeight: 20,
-          style: const TextStyle(color: Colors.black87, fontSize: 16),
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return '${widget.labelText} مطلوب';
@@ -62,17 +58,32 @@ class _CustomUserTextFieldState extends State<CustomUserTextField> {
           },
           decoration: InputDecoration(
             hintText: widget.hinttext,
-            hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
             labelText: widget.labelText,
-            labelStyle: TextStyle(color: color, fontSize: 14),
+            labelStyle: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
             floatingLabelBehavior: FloatingLabelBehavior.always,
-            filled: false,
+            prefixIcon: Icon(
+              widget.isPassword
+                  ? Icons.lock_outline_rounded
+                  : widget.keyboardType == TextInputType.emailAddress
+                  ? Icons.alternate_email_rounded
+                  : widget.keyboardType == TextInputType.streetAddress
+                  ? Icons.location_on_outlined
+                  : widget.keyboardType == TextInputType.number
+                  ? Icons.credit_card_rounded
+                  : Icons.person_outline_rounded,
+              size: 21,
+            ),
             suffixIcon:
                 widget.isPassword
                     ? IconButton(
+                      tooltip: _obscureText ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscureText ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.grey,
+                        color: AppColors.textMuted,
                       ),
                       onPressed: () {
                         setState(() {
@@ -81,30 +92,9 @@ class _CustomUserTextFieldState extends State<CustomUserTextField> {
                       },
                     )
                     : widget.suffixIcon,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 18,
-            ),
-            errorStyle: const TextStyle(color: Colors.redAccent),
-            border: OutlineInputBorder(
-              borderSide: BorderSide(color: color, width: 1),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: color, width: 1),
-              borderRadius: BorderRadius.circular(30),
-            ),
             focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(color: color, width: 1.5),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.redAccent, width: 1),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-              borderRadius: BorderRadius.circular(30),
             ),
           ),
         ),

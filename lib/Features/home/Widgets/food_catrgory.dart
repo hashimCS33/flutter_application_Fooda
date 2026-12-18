@@ -10,57 +10,48 @@ class FoodCategory extends StatelessWidget {
     this.onSelected,
   });
   final int selectedIndex;
-  final List category;
+  final List<String> category;
   final ValueChanged<int>? onSelected;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Row(
-          children: List.generate(category.length, (index) {
-            final isSelected = selectedIndex == index;
-            return GestureDetector(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.page,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: List.generate(category.length, (index) {
+          final isSelected = selectedIndex == index;
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            child: GestureDetector(
               onTap: () => onSelected?.call(index),
-              child: Container(
-                margin: const EdgeInsets.only(right: 10),
-                decoration: BoxDecoration(
-                  color:
-                      isSelected
-                          ? AppColors.primary
-                          : const Color.fromARGB(255, 229, 228, 228),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color:
-                        isSelected
-                            ? AppColors.primary
-                            : Colors.grey.shade400, // تغيير اللون بحسب الحالة
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.20),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.only(right: AppSpacing.sm),
                 padding: const EdgeInsets.symmetric(
-                  vertical: 5,
+                  vertical: 8,
                   horizontal: 20,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.chip,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: CustomText(
                   text: category[index],
-                  color: isSelected ? Colors.white : Colors.black87,
-                  fontweight: FontWeight.w500,
-                  fontsize: 18,
+                  color: isSelected ? Colors.white : AppColors.textPrimary,
+                  fontweight: FontWeight.w600,
+                  fontsize: 16,
                 ),
               ),
-            );
-          }),
-        ),
+            ),
+          );
+        }),
       ),
     );
   }

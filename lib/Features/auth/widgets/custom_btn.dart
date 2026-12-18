@@ -7,8 +7,8 @@ class CustomAuthBtn extends StatelessWidget {
     required this.onTap,
     this.text,
     required this.color,
-    this.fontsize = 18,
-    this.fontweight = FontWeight.w500,
+    this.fontsize = 16,
+    this.fontweight = FontWeight.w600,
     this.borderColor,
     this.backgroundColor = Colors.transparent,
     this.height = 50,
@@ -35,39 +35,35 @@ class CustomAuthBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
+    return Container(
       width: width,
+      constraints: BoxConstraints(minHeight: height),
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
+          foregroundColor: textColor ?? color,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           backgroundColor: backgroundColor,
           side:
               showbroder
                   ? BorderSide(color: borderColor ?? color, width: 1.5)
                   : BorderSide.none,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isLoading)
-              const CupertinoActivityIndicator(color: Colors.white),
-            if (isLoading) const SizedBox(width: 8),
-            if (isLoading == false && text != null)
-              Text(
-                text ?? '',
-                style: TextStyle(
-                  color: textColor ?? color,
-                  fontSize: fontsize,
-                  fontWeight: fontweight,
+        child:
+            isLoading
+                ? CupertinoActivityIndicator(color: textColor ?? color)
+                : Text(
+                  text ?? '',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: textColor ?? color,
+                    fontSize: fontsize,
+                    fontWeight: fontweight,
+                  ),
                 ),
-              ),
-          ],
-        ),
       ),
     );
   }

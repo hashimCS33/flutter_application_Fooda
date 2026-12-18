@@ -1,13 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_hungray/Core/Constanst/app_Colors.dart';
 import 'package:flutter_application_hungray/Features/product/cubit/product_details_cubit.dart';
 import 'package:flutter_application_hungray/Features/product/cubit/product_details_states.dart';
 import 'package:flutter_application_hungray/Features/product/widget/spicy_slider.dart';
 import 'package:flutter_application_hungray/Features/product/widget/topping_card.dart';
-import 'package:flutter_application_hungray/shared/custom_button.dart';
 import 'package:flutter_application_hungray/shared/custom_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+/// One topping or side option as shown in a horizontal list.
+typedef _Extra = ({int id, String name, String image});
 
 class ProductDetailsView extends StatelessWidget {
   const ProductDetailsView({
@@ -31,171 +35,258 @@ class ProductDetailsView extends StatelessWidget {
             context,
           ).showSnackBar(SnackBar(content: Text(state.message!)));
         },
-        child: Builder(builder: _buildScaffold),
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Product Details'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Only the slider rebuilds while it is being dragged.
+                BlocSelector<ProductDetailsCubit, ProductDetailsState, double>(
+                  selector: (state) => state.spicy,
+                  builder:
+                      (context, spicy) => SpicySlider(
+                        productimage: productimage,
+                        sliderValue: spicy,
+                        onSliderChanged:
+                            context.read<ProductDetailsCubit>().setSpicy,
+                      ),
+                ),
+                const Gap(AppSpacing.lg),
+                const _Extras(),
+              ],
+            ),
+          ),
+          bottomNavigationBar: _BottomBar(price: productPrice),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildScaffold(BuildContext context) {
-    final state = context.watch<ProductDetailsCubit>().state;
-    final sliderValue = state.spicy;
-    final isLoading = state.isAdding;
-    final selectedToppings = state.selectedToppings;
-    final selectedSideOptions = state.selectedSideOptions;
-    final toppings = state.toppings;
-    final sideOptions = state.sideOptions;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: Text('Product Details'),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+/// Toppings and side options, with loading and error states.
+class _Extras extends StatelessWidget {
+  const _Extras();
 
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: SpicySlider(
-                productimage: productimage,
-                sliderValue: sliderValue, //بيه سالفة
-                onSliderChanged:
-                    (value) =>
-                        context.read<ProductDetailsCubit>().setSpicy(value),
-              ),
-            ),
-
-            const Gap(24),
-
-            /// Toppings Section
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: CustomText(
-                text: 'toppings',
-                fontweight: FontWeight.bold,
-                fontsize: 20,
-              ),
-            ),
-            const Gap(8),
-            SizedBox(
-              height: 180,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(toppings.length, (index) {
-                    final topping = toppings[index];
-                    final id = topping.id ?? 1;
-                    final isSelected = selectedToppings.contains(id);
-
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 15),
-                      child: ToppingCard(
-                        color: isSelected ? Colors.green : null,
-                        title: topping.name,
-                        imageurl: topping.image,
-                        onAddTap:
-                            () => context
-                                .read<ProductDetailsCubit>()
-                                .toggleTopping(id),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ),
-
-            const Gap(10),
-
-            /// Side Options Section
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: CustomText(
-                text: 'Side Options',
-                fontweight: FontWeight.bold,
-                fontsize: 20,
-              ),
-            ),
-            const Gap(5),
-            SizedBox(
-              height: 180,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: List.generate(sideOptions.length, (index) {
-                    final sideOption = sideOptions[index];
-                    final id = sideOptions[index].id ?? 1;
-                    final isSelected = selectedSideOptions.contains(id);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 15),
-                      child: ToppingCard(
-                        color: isSelected ? Colors.green : null,
-                        title: sideOption.name,
-                        imageurl: sideOption.image,
-                        onAddTap:
-                            () => context
-                                .read<ProductDetailsCubit>()
-                                .toggleSideOption(id),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ),
-            const Gap(40),
-          ],
-        ),
-      ),
-
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-        decoration: BoxDecoration(
-          color: Color(0xFF1B4332),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
+      buildWhen:
+          (p, c) =>
+              p.isLoading != c.isLoading ||
+              p.hasError != c.hasError ||
+              p.toppings != c.toppings ||
+              p.sideOptions != c.sideOptions ||
+              p.selectedToppings != c.selectedToppings ||
+              p.selectedSideOptions != c.selectedSideOptions,
+      builder: (context, state) {
+        final cubit = context.read<ProductDetailsCubit>();
+        if (state.hasError) {
+          return Center(
+            child: Column(
               children: [
-                CustomText(
-                  text: 'Burger price :',
-                  color: Colors.white70,
-                  fontweight: FontWeight.normal,
-                  fontsize: 14,
+                const Text(
+                  'Could not load the extras',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 15),
                 ),
-                const Gap(6),
-                CustomText(
-                  text: '\$ $productPrice',
-                  fontweight: FontWeight.bold,
-                  fontsize: 25,
-                  color: Colors.white,
+                const Gap(AppSpacing.md),
+                ElevatedButton(
+                  onPressed: cubit.load,
+                  child: const Text('Retry'),
                 ),
               ],
             ),
-            CustomButton(
-              width: 160,
-              color: Colors.white,
-              text: 'Add to Cart ',
-              textColor: Colors.black,
-              icon: isLoading ? null : Icons.shopping_cart_checkout_outlined,
-              iconWidget:
-                  isLoading
-                      ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CupertinoActivityIndicator(color: Colors.black),
-                      )
-                      : null,
-
-              onPressed: () => context.read<ProductDetailsCubit>().addToCart(),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ExtraSection(
+              title: 'Toppings',
+              isLoading: state.isLoading,
+              items: [
+                for (final t in state.toppings)
+                  (id: t.id, name: t.name, image: t.image),
+              ],
+              selected: state.selectedToppings,
+              onTap: cubit.toggleTopping,
+            ),
+            const Gap(AppSpacing.md),
+            _ExtraSection(
+              title: 'Side Options',
+              isLoading: state.isLoading,
+              items: [
+                for (final o in state.sideOptions)
+                  (id: o.id, name: o.name, image: o.image),
+              ],
+              selected: state.selectedSideOptions,
+              onTap: cubit.toggleSideOption,
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _ExtraSection extends StatelessWidget {
+  const _ExtraSection({
+    required this.title,
+    required this.isLoading,
+    required this.items,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool isLoading;
+  final List<_Extra> items;
+  final List<int> selected;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    final height = 170 + (textScaler.scale(14) - 14) * 3;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: CustomText(
+            text: title,
+            fontweight: FontWeight.bold,
+            fontsize: 20,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        if (!isLoading && items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.page),
+            child: Text(
+              'Nothing available',
+              style: TextStyle(color: AppColors.textMuted),
+            ),
+          )
+        else
+          SizedBox(
+            height: height,
+            child: Skeletonizer(
+              enabled: isLoading,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.page,
+                  vertical: AppSpacing.md,
+                ),
+                itemCount: isLoading ? 3 : items.length,
+                separatorBuilder: (_, _) => const Gap(AppSpacing.md),
+                itemBuilder: (context, index) {
+                  if (isLoading) {
+                    return ToppingCard(
+                      title: 'Loading',
+                      imageurl: '',
+                      onAddTap: () {},
+                    );
+                  }
+                  final item = items[index];
+                  return ToppingCard(
+                    title: item.name,
+                    imageurl: item.image,
+                    selected: selected.contains(item.id),
+                    onAddTap: () => onTap(item.id),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.price});
+
+  final String price;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.page),
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.pill),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CustomText(
+                    text: 'Price',
+                    color: Colors.white70,
+                    fontsize: 14,
+                  ),
+                  const Gap(6),
+                  CustomText(
+                    text: '\$ $price',
+                    fontweight: FontWeight.bold,
+                    fontsize: 24,
+                    color: Colors.white,
+                    maxLines: 1,
+                  ),
+                ],
+              ),
+              BlocSelector<ProductDetailsCubit, ProductDetailsState, bool>(
+                selector: (state) => state.isAdding,
+                builder:
+                    (context, isAdding) => ElevatedButton.icon(
+                      // Disabled while sending, so a double tap adds only once.
+                      onPressed:
+                          isAdding
+                              ? null
+                              : context.read<ProductDetailsCubit>().addToCart,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: AppColors.primary,
+                        disabledBackgroundColor: Colors.white70,
+                      ),
+                      icon:
+                          isAdding
+                              ? const CupertinoActivityIndicator(
+                                color: AppColors.primary,
+                              )
+                              : const Icon(
+                                Icons.shopping_cart_checkout_outlined,
+                              ),
+                      label: const Text(
+                        'Add to Cart',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );

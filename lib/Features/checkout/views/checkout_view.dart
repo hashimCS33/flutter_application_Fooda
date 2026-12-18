@@ -40,21 +40,26 @@ class CheckoutView extends StatelessWidget {
     final userModel = context.watch<ProfileCubit>().state.user;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        title: const Text('Checkout'),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: EdgeInsets.symmetric(
+          horizontal: ((MediaQuery.sizeOf(context).width - 560) / 2).clamp(
+            20.0,
+            double.infinity,
+          ),
+        ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CustomText(
                 text: 'Order Summary',
-                fontweight: FontWeight.w500,
+                fontweight: FontWeight.w700,
                 fontsize: 20,
               ),
               Gap(10),
@@ -65,12 +70,12 @@ class CheckoutView extends StatelessWidget {
                 total: (double.parse(totalpric) + 3.5 + 40.33).toStringAsFixed(
                   2,
                 ),
-                estimatedTime: '15 - 30 m',
+                estimatedTime: '15–30 min',
               ),
-              Gap(80),
+              Gap(24),
               CustomText(
                 text: 'Payment Method',
-                fontweight: FontWeight.w500,
+                fontweight: FontWeight.w700,
                 fontsize: 20,
               ),
               Gap(20),
@@ -79,14 +84,17 @@ class CheckoutView extends StatelessWidget {
               ListTile(
                 onTap: () => cubit.selectPayment('cash'),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 contentPadding: EdgeInsets.symmetric(
                   vertical: 8,
                   horizontal: 16,
                 ),
-                tileColor: Color(0xFF3C2F2F),
-                leading: Image.asset('assets/icons/cash.png'),
+                tileColor:
+                    selectedPaymentMethod == 'cash'
+                        ? AppColors.primary
+                        : AppColors.textMuted,
+                leading: Image.asset('assets/icons/cash.png', width: 40),
                 title: CustomText(
                   text: 'Cash on Delivery',
                   fontweight: FontWeight.w400,
@@ -108,15 +116,19 @@ class CheckoutView extends StatelessWidget {
                   : ListTile(
                     onTap: () => cubit.selectPayment('Visa'),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     contentPadding: EdgeInsets.symmetric(
                       vertical: 2,
                       horizontal: 16,
                     ),
-                    tileColor: Colors.blue.shade900,
+                    tileColor:
+                        selectedPaymentMethod == 'Visa'
+                            ? AppColors.primary
+                            : AppColors.textMuted,
                     leading: Image.asset(
                       'assets/icons/visa.png',
+                      width: 40,
                       color: Colors.white,
                     ),
                     title: CustomText(
@@ -127,11 +139,10 @@ class CheckoutView extends StatelessWidget {
                     ),
 
                     subtitle: SizedBox(
-                      height: 20,
-
                       child: Shimmer.fromColors(
-                        baseColor: Colors.grey.shade700,
-                        highlightColor: Colors.grey.shade500,
+                        enabled: !MediaQuery.disableAnimationsOf(context),
+                        baseColor: Colors.white,
+                        highlightColor: Colors.white70,
                         period: Duration(seconds: 2),
 
                         child: CustomText(
@@ -155,138 +166,129 @@ class CheckoutView extends StatelessWidget {
               Row(
                 children: [
                   Checkbox(
-                    activeColor: Colors.red,
+                    activeColor: AppColors.primary,
                     checkColor: Colors.white,
                     value: true,
                     onChanged: (value) {},
                   ),
-                  CustomText(
-                    text: 'Save this card for future payments',
-                    fontweight: FontWeight.w400,
-                    fontsize: 14,
-                    color: Colors.grey,
+                  Expanded(
+                    child: CustomText(
+                      text: 'Save this card for future payments',
+                      fontweight: FontWeight.w400,
+                      fontsize: 14,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
-              Gap(200),
+              Gap(24),
             ],
           ),
         ),
       ),
 
-      bottomSheet: Container(
-        height: 110,
-
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.shade800,
-              spreadRadius: 2,
-              blurRadius: 15,
-              offset: Offset(0, 0), // changes position of shadow
-            ),
-          ],
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomText(
-                    text: 'Total ',
-                    color: Colors.grey,
-                    fontweight: FontWeight.bold,
-                    fontsize: 18,
-                  ),
-                  CustomText(
-                    text:
-                        '\$ ${(double.parse(totalpric) + 3.5 + 40.33).toStringAsFixed(2)}',
-                    fontweight: FontWeight.bold,
-                    fontsize: 24,
-                  ),
-                ],
-              ),
-              const Gap(20),
-              CustomButton(
-                text: 'Pay Now',
-                height: 55,
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (hashim) {
-                      return Dialog(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        backgroundColor: Colors.white,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 30,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: ColoredBox(
+          color: AppColors.surface,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomText(
+                      text: 'Total ',
+                      color: AppColors.textMuted,
+                      fontweight: FontWeight.bold,
+                      fontsize: 18,
+                    ),
+                    CustomText(
+                      text:
+                          '\$ ${(double.parse(totalpric) + 3.5 + 40.33).toStringAsFixed(2)}',
+                      fontweight: FontWeight.bold,
+                      fontsize: 24,
+                    ),
+                  ],
+                ),
+                CustomButton(
+                  text: 'Pay Now',
+                  height: 55,
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (hashim) {
+                        return Dialog(
+                          insetPadding: const EdgeInsets.all(20),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                height: 80,
-                                width: 80,
-                                decoration: BoxDecoration(
+                          backgroundColor: Colors.white,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 30,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  height: 64,
+                                  width: 64,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                    size: 36,
+                                  ),
+                                ),
+                                const Gap(24),
+                                const CustomText(
+                                  text: 'Success!',
+                                  fontweight: FontWeight.bold,
+                                  fontsize: 22,
                                   color: AppColors.primary,
-                                  shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.check,
-                                  color: Colors.white,
-                                  size: 45,
+                                const Gap(16),
+                                Text(
+                                  'Your payment was successful. A receipt for this purchase has been sent to your email.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 13,
+                                    height: 1.5,
+                                  ),
                                 ),
-                              ),
-                              const Gap(24),
-                              const CustomText(
-                                text: 'Success!',
-                                fontweight: FontWeight.bold,
-                                fontsize: 22,
-                                color: Colors.black,
-                              ),
-                              const Gap(16),
-                              Text(
-                                'Your payment was successful.\nA receipt for this purchase\nhas been sent to your email.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                  height: 1.5,
+                                const Gap(30),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: CustomButton(
+                                    text: 'Close',
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                  ),
                                 ),
-                              ),
-                              const Gap(30),
-                              SizedBox(
-                                width: double.infinity,
-                                child: CustomButton(
-                                  text: 'Close',
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

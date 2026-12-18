@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_hungray/shared/custom_text.dart';
+import 'package:flutter_application_hungray/Core/Constanst/app_Colors.dart';
 import 'package:gap/gap.dart';
 
 class OrderDetailsWidget extends StatelessWidget {
@@ -15,45 +15,50 @@ class OrderDetailsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        checkoutWidget(
-          title: 'order',
-          price: order,
-          isBlod: false,
-          isSmall: false,
-        ),
-        Gap(10),
-        checkoutWidget(
-          title: 'Taxes',
-          price: taxes,
-          isBlod: false,
-          isSmall: false,
-        ),
-        Gap(10),
-        checkoutWidget(
-          title: 'Delivery fees',
-          price: deliveryFees,
-          isBlod: false,
-          isSmall: false,
-        ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          children: [
+            checkoutWidget(
+              title: 'Subtotal',
+              price: order,
+              isBlod: false,
+              isSmall: false,
+            ),
+            Gap(10),
+            checkoutWidget(
+              title: 'Taxes',
+              price: taxes,
+              isBlod: false,
+              isSmall: false,
+            ),
+            Gap(10),
+            checkoutWidget(
+              title: 'Delivery fees',
+              price: deliveryFees,
+              isBlod: false,
+              isSmall: false,
+            ),
 
-        Divider(height: 40, thickness: 1, color: Colors.grey.shade300),
-        Gap(10),
-        checkoutWidget(
-          title: 'Total',
-          price: total,
-          isBlod: true,
-          isSmall: false,
+            Divider(height: 20),
+            Gap(10),
+            checkoutWidget(
+              title: 'Total',
+              price: total,
+              isBlod: true,
+              isSmall: false,
+            ),
+            Gap(10),
+            checkoutWidget(
+              title: 'Delivery estimate',
+              price: estimatedTime,
+              isBlod: true,
+              isSmall: true,
+            ),
+          ],
         ),
-        Gap(10),
-        checkoutWidget(
-          title: 'Estimated Delivery time ',
-          price: estimatedTime,
-          isBlod: true,
-          isSmall: true,
-        ),
-      ],
+      ),
     );
   }
 }
@@ -64,22 +69,25 @@ Widget checkoutWidget({
   required bool isBlod,
   required bool isSmall,
 }) {
-  return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      CustomText(
-        text: title,
-        fontweight: isBlod ? FontWeight.bold : FontWeight.w400,
-        fontsize: isSmall ? 13 : 15,
-        color: isBlod ? Colors.black : Colors.grey,
-      ),
-
-      CustomText(
-        text: '$price \$',
-        fontweight: isBlod ? FontWeight.bold : FontWeight.w400,
-        fontsize: isSmall ? 13 : 15,
-        color: isBlod ? Colors.black : Colors.grey,
-      ),
-    ],
+  final style = TextStyle(
+    color: isBlod ? AppColors.primary : AppColors.textMuted,
+    fontSize:
+        isSmall
+            ? 13
+            : isBlod
+            ? 18
+            : 15,
+    fontWeight: isBlod ? FontWeight.w700 : FontWeight.w500,
+  );
+  return SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 8,
+      children: [
+        Text(title, style: style),
+        Text(isSmall ? price : '\$$price', style: style),
+      ],
+    ),
   );
 }

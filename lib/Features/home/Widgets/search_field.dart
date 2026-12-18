@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_hungray/Core/Constanst/app_Colors.dart';
 
 class SearchField extends StatelessWidget {
   const SearchField({super.key, this.controller, this.onChanged});
@@ -9,18 +10,19 @@ class SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Material(
-        elevation: 10,
-        shadowColor: Colors.grey.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(15),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+          boxShadow: AppShadows.soft,
+        ),
         child: TextField(
           controller: controller,
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: "Search for food",
-            prefixIcon: Icon(Icons.search, color: Colors.grey),
+            hintText: 'Search for food',
+            prefixIcon: const Icon(Icons.search, color: AppColors.textMuted),
             suffixIcon:
                 controller == null
                     ? null
@@ -31,9 +33,10 @@ class SearchField extends StatelessWidget {
                               value.text.isEmpty
                                   ? const SizedBox.shrink()
                                   : IconButton(
+                                    tooltip: "Clear search",
                                     icon: const Icon(
                                       Icons.clear,
-                                      color: Colors.grey,
+                                      color: AppColors.textMuted,
                                     ),
                                     onPressed: () {
                                       controller!.clear();
@@ -42,8 +45,15 @@ class SearchField extends StatelessWidget {
                                   ),
                     ),
             filled: true,
-            fillColor: Colors.white,
-            
+            fillColor: AppColors.surface,
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+              borderSide: BorderSide(color: AppColors.line),
+            ),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+              borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+            ),
           ),
         ),
       ),

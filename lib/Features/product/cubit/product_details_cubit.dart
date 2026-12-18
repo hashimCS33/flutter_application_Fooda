@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_application_hungray/Features/home/data/repo/product_repo.dart';
 import 'package:flutter_application_hungray/Features/product/cubit/product_details_states.dart';
 import 'package:flutter_application_hungray/Features/product/data/cart_model.dart';
@@ -11,11 +12,25 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
   final int productId;
   final ProductRepo productRepo = ProductRepo();
 
+  /// Loads toppings and side options together. Also used to retry.
   Future<void> load() async {
-    final toppings = await productRepo.getToppings();
-    final sideOptions = await productRepo.getOptions();
-    if (isClosed) return;
-    emit(state.copyWith(toppings: toppings, sideOptions: sideOptions));
+    emit(state.copyWith(isLoading: true, hasError: false));
+    try {
+      final (toppings, sideOptions) =
+          await (productRepo.getToppings(), productRepo.getOptions()).wait;
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isLoading: false,
+          toppings: toppings,
+          sideOptions: sideOptions,
+        ),
+      );
+    } catch (e) {
+      debugPrint(e.toString());
+      if (isClosed) return;
+      emit(state.copyWith(isLoading: false, hasError: true));
+    }
   }
 
   void setSpicy(double value) => emit(state.copyWith(spicy: value));

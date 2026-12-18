@@ -52,7 +52,6 @@ class _SignupBody extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
         body: SafeArea(
           child: Form(
             key: context.read<AuthCubit>().formKey,
@@ -62,110 +61,95 @@ class _SignupBody extends StatelessWidget {
               ),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: EdgeInsets.symmetric(
+                  horizontal: ((MediaQuery.sizeOf(context).width - 440) / 2)
+                      .clamp(20.0, double.infinity),
+                ),
                 child: Column(
                   children: [
-                    SizedBox(height: MediaQuery.of(context).size.height * 0.08),
-                    const Gap(36),
+                    Gap(
+                      (MediaQuery.sizeOf(context).height * 0.12).clamp(
+                        32.0,
+                        120.0,
+                      ),
+                    ),
                     SvgPicture.asset(
                       "assets/logo/logo.svg",
-                      colorFilter: ColorFilter.mode(
+                      colorFilter: const ColorFilter.mode(
                         AppColors.primary,
                         BlendMode.srcIn,
                       ),
-                      height: 58,
+                      height: 40,
                     ),
-                    const Gap(18),
+                    const Gap(28),
                     const Text(
                       "Create an account",
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Color(0xFF565656),
+                        color: AppColors.textPrimary,
                         fontSize: 24,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
                       ),
                     ),
-                    const Gap(40),
-
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF2F0EA),
-                        borderRadius: BorderRadius.circular(20),
+                    const Gap(20),
+                    CustomUserTextField(
+                      controller: context.read<AuthCubit>().nameController,
+                      labelText: "Name",
+                    ),
+                    const Gap(10),
+                    CustomUserTextField(
+                      controller: context.read<AuthCubit>().emailController,
+                      labelText: "Email",
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const Gap(10),
+                    CustomUserTextField(
+                      controller: context.read<AuthCubit>().passwordController,
+                      labelText: "Password",
+                      isPassword: true,
+                      suffixIcon: Icon(
+                        Icons.lock,
+                        color: Colors.white54,
+                        size: 18,
                       ),
-                      child: Column(
-                        children: [
-                          CustomUserTextField(
-                            controller:
-                                context.read<AuthCubit>().nameController,
-                            labelText: "Name",
-                          ),
-                          const Gap(14),
-                          CustomUserTextField(
-                            controller:
-                                context.read<AuthCubit>().emailController,
-                            labelText: "Email",
-                            keyboardType: TextInputType.emailAddress,
-                          ),
-                          const Gap(14),
-                          CustomUserTextField(
-                            controller:
-                                context.read<AuthCubit>().passwordController,
-                            labelText: "Password",
-                            isPassword: true,
-                            suffixIcon: Icon(
-                              Icons.lock,
-                              color: Colors.white54,
-                              size: 18,
-                            ),
-                          ),
-                          const Gap(24),
-                          BlocBuilder<AuthCubit, AuthStates>(
-                            builder: (context, state) {
-                              final isLoading = state is AuthLoading;
-                              return isLoading
-                                  ? const CupertinoActivityIndicator(
-                                    color: Colors.white,
-                                  )
-                                  : CustomAuthBtn(
-                                    onTap: () => _submit(context),
-                                    text: "Sign Up",
-                                    color: AppColors.primary,
-                                    fontsize: 20,
-                                    fontweight: FontWeight.w600,
-                                    height: 50,
-                                    width: double.infinity,
-                                    backgroundColor: Colors.white,
-                                  );
-                            },
-                          ),
-                          const Gap(16),
-
-                          SizedBox(
-                            height: 50,
-                            child: CustomAuthBtn(
-                              onTap: () {
-                                Navigator.pushAndRemoveUntil(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (c) => const LoginView(),
-                                  ),
-                                  (route) => false,
-                                );
-                              },
-                              text: "back to login",
-                              textColor: Colors.black,
+                    ),
+                    const Gap(24),
+                    BlocBuilder<AuthCubit, AuthStates>(
+                      builder: (context, state) {
+                        final isLoading = state is AuthLoading;
+                        return isLoading
+                            ? const CupertinoActivityIndicator(
                               color: AppColors.primary,
-                              fontsize: 20,
+                            )
+                            : CustomAuthBtn(
+                              onTap: () => _submit(context),
+                              text: "Sign up",
+                              textColor: Colors.white,
+                              color: AppColors.primary,
+                              fontsize: 16,
                               fontweight: FontWeight.w600,
-                              height: 50,
+
                               width: double.infinity,
-                              backgroundColor: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
+                              backgroundColor: AppColors.primary,
+                            );
+                      },
                     ),
+                    const Gap(12),
+                    CustomAuthBtn(
+                      onTap: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (c) => const LoginView()),
+                          (route) => false,
+                        );
+                      },
+                      text: 'Back to login',
+                      color: AppColors.primary,
+                      width: double.infinity,
+                      backgroundColor: AppColors.surface,
+                    ),
+                    const Gap(32),
                   ],
                 ),
               ),

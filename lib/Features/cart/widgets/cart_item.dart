@@ -25,113 +25,114 @@ class CartItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.5),
-            spreadRadius: 2,
-            blurRadius: 8,
-            offset: const Offset(0, 13),
-          ),
-        ],
-      ),
-      child: Card(
-        color: Colors.white,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Image.network(image, width: 100, fit: BoxFit.contain),
-                    const Gap(4),
-                    CustomText(text: text, fontweight: FontWeight.bold),
-                    CustomText(text: desc),
-                    if (spicy != null) ...[
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.image),
+                  child: Image.network(
+                    image,
+                    width: 76,
+                    height: 76,
+                    fit: BoxFit.cover,
+                    errorBuilder:
+                        (_, error, stack) => const ColoredBox(
+                          color: AppColors.placeholder,
+                          child: SizedBox.square(
+                            dimension: 76,
+                            child: Icon(
+                              Icons.fastfood_outlined,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ),
+                  ),
+                ),
+                const Gap(AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomText(
+                        text: text,
+                        fontweight: FontWeight.w700,
+                        fontsize: 15,
+                      ),
                       const Gap(4),
                       CustomText(
-                        text: 'Spicy: ${(spicy! * 100).round()}%',
+                        text: desc,
                         fontsize: 12,
-                        color: Colors.redAccent,
+                        color: AppColors.textMuted,
                       ),
-                    ],
-                  ],
-                ),
-              ),
-
-              const Gap(16),
-
-              Column(
-                children: [
-                  const Gap(16),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: onAdd,
-                        child: CircleAvatar(
-                          radius: 14,
-                          backgroundColor: AppColors.primary,
-                          child: const Icon(
-                            CupertinoIcons.add,
-                            size: 16,
-                            color: Colors.white,
-                          ),
+                      if (spicy != null) ...[
+                        const Gap(4),
+                        CustomText(
+                          text: 'Spicy: ${(spicy! * 100).round()}%',
+                          fontsize: 12,
+                          color: AppColors.danger,
                         ),
-                      ),
-                      const Gap(20),
-                      CustomText(
-                        text: num.toString(),
-                        fontweight: FontWeight.w400,
-                        fontsize: 20,
-                      ),
-                      const Gap(20),
-                      GestureDetector(
-                        onTap: onMins,
-                        child: CircleAvatar(
-                          radius: 14,
-                          backgroundColor: AppColors.primary,
-                          child: const Icon(
-                            CupertinoIcons.minus,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                      ],
                     ],
                   ),
-
-                  const Gap(30),
-                  SizedBox(
-                    width: 130,
-                    height: 45,
-                    child: ElevatedButton(
-                      onPressed: onRemoveItem,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                ),
+              ],
+            ),
+            const Gap(AppSpacing.md),
+            const Divider(),
+            const Gap(AppSpacing.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  tooltip: 'Remove $text',
+                  onPressed: onRemoveItem,
+                  color: AppColors.danger,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+                Flexible(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.chip,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Decrease quantity',
+                          onPressed: onMins,
+                          color: AppColors.primary,
+                          icon: const Icon(CupertinoIcons.minus, size: 18),
                         ),
-                      ),
-                      child: const CustomText(
-                        text: 'Remove',
-                        color: Colors.white,
-                      ),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Text(
+                              '$num',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Increase quantity',
+                          onPressed: onAdd,
+                          color: AppColors.primary,
+                          icon: const Icon(CupertinoIcons.add, size: 18),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

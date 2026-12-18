@@ -32,7 +32,9 @@ class CustomText extends StatelessWidget {
           child: Text(
             text,
             maxLines: maxLines,
-            overflow: overflow ?? TextOverflow.ellipsis,
+            overflow:
+                overflow ??
+                (maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis),
             style: TextStyle(
               fontSize: fontsize,
               fontWeight: fontweight,
@@ -45,7 +47,7 @@ class CustomText extends StatelessWidget {
           iconWidget!,
         ] else if (icon != null) ...[
           Gap(4),
-          Icon(icon, color: color ?? Colors.black),
+          Icon(icon, color: color),
         ],
       ],
     );

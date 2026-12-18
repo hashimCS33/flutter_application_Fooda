@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_hungray/shared/custom_text.dart';
 import 'package:gap/gap.dart';
 
-SnackBar CustomSnackBar(errorMsg) {
+SnackBar CustomSnackBar(errorMsg, {double bottom = 30}) {
   return SnackBar(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-    margin: const EdgeInsets.only(bottom: 30, left: 20, right: 20),
-    elevation: 10,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    margin: EdgeInsets.only(bottom: bottom, left: 20, right: 20),
+    elevation: 0,
     behavior: SnackBarBehavior.floating,
     clipBehavior: Clip.antiAliasWithSaveLayer,
-    backgroundColor: Colors.red.shade900,
+
     content: Row(
       children: [
         Icon(CupertinoIcons.info, color: Colors.white),
@@ -20,7 +20,7 @@ SnackBar CustomSnackBar(errorMsg) {
           child: CustomText(
             text: errorMsg,
             color: Colors.white,
-            fontsize: 12,
+            fontsize: 14,
             fontweight: FontWeight.w600,
           ),
         ),

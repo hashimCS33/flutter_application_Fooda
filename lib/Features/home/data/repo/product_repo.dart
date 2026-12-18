@@ -8,48 +8,33 @@ class ProductRepo {
 
   ///get products
 
+  /// Throws on failure so the caller can show an error state.
   Future<List<ProductModel>> getproducts({String? name}) async {
-    try {
-      final response = await _apiServers.get(
-        '/products',
-        (name != null && name.trim().isNotEmpty) ? {'name': name.trim()} : null,
-      );
+    final response = await _apiServers.get(
+      '/products',
+      (name != null && name.trim().isNotEmpty) ? {'name': name.trim()} : null,
+    );
 
-      return (response['data'] as List)
-          .map((product) => ProductModel.fromJson(product))
-          .toList();
-    } catch (e) {
-      print(e.toString());
-      return [];
-    }
+    return (response['data'] as List)
+        .map((product) => ProductModel.fromJson(product))
+        .toList();
   }
 
-  ///get toppings
+  ///get toppings (throws on failure)
   Future<List<ToppingModel>> getToppings() async {
-    try {
-      final response = await _apiServers.get('/toppings');
+    final response = await _apiServers.get('/toppings');
 
-      return (response['data'] as List)
-          .map((topping) => ToppingModel.fromJson(topping))
-          .toList();
-    } catch (e) {
-      print(e.toString());
-      return [];
-    }
+    return (response['data'] as List)
+        .map((topping) => ToppingModel.fromJson(topping))
+        .toList();
   }
 
-  ///get options
-
+  ///get options (throws on failure)
   Future<List<OptionModel>> getOptions() async {
-    try {
-      final response = await _apiServers.get('/side-options');
+    final response = await _apiServers.get('/side-options');
 
-      return (response['data'] as List)
-          .map((option) => OptionModel.fromJson(option))
-          .toList();
-    } catch (e) {
-      print(e.toString());
-      return [];
-    }
+    return (response['data'] as List)
+        .map((option) => OptionModel.fromJson(option))
+        .toList();
   }
 }

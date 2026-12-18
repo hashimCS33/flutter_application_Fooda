@@ -81,49 +81,51 @@ class _RootState extends State<Root> {
     required String label,
   }) {
     final bool selected = currentScreen == index;
+    final color = selected ? AppColors.primary : AppColors.textMuted;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _onTapNavItem(index),
-      child:
-          selected
-              ? Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                height: 200,
-                width: 59,
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _onTapNavItem(index),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                width: 56,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: const Color.fromARGB(255, 168, 168, 168),
-                  borderRadius: BorderRadius.circular(30),
+                  color: selected ? AppColors.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(selectedIcon, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 6),
-                  ],
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  color: selected ? AppColors.accent : color,
+                  size: 22,
                 ),
-              )
-              : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    color: const Color.fromARGB(255, 16, 16, 16),
-                    size: 22,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: const Color.fromARGB(255, 5, 5, 5),
-                    ),
-                  ),
-                ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                // The bar has a fixed height, so limit very large system fonts.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -141,68 +143,54 @@ class _RootState extends State<Root> {
             ),
           ),
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: 12,
-            child: Container(
-              height: 70,
-              decoration: BoxDecoration(
-                color: const Color.fromARGB(
-                  255,
-                  240,
-                  167,
-                  167,
-                ).withValues(alpha: 0.90),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color.fromARGB(255, 255, 255, 255),
-                    const Color.fromARGB(255, 151, 137, 137),
+            left: AppSpacing.lg,
+            right: AppSpacing.lg,
+            bottom: AppSpacing.md,
+            child: SafeArea(
+              top: false,
+              child: Container(
+                height: 70,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(AppRadius.pill),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1C10382A),
+                      blurRadius: 20,
+                      offset: Offset(0, 4),
+                    ),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(50),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 20,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsetsGeometry.fromLTRB(20, 14, 20, 14),
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildNavItem(
-                        index: 0,
-                        icon: CupertinoIcons.home,
-                        selectedIcon: CupertinoIcons.home,
-                        label: 'Home',
-                      ),
-                      _buildNavItem(
-                        index: 1,
-                        icon: CupertinoIcons.cart,
-                        selectedIcon: CupertinoIcons.cart,
-                        label: 'Cart',
-                      ),
-                      _buildNavItem(
-                        index: 2,
-                        icon: Icons.local_restaurant_sharp,
-                        selectedIcon: Icons.local_restaurant_sharp,
-                        label: 'History',
-                      ),
-                      _buildNavItem(
-                        index: 3,
-                        icon: CupertinoIcons.person,
-                        selectedIcon: CupertinoIcons.back,
-                        label: 'Profile',
-                      ),
-                    ],
-                  ),
+                child: Row(
+                  children: [
+                    _buildNavItem(
+                      index: 0,
+                      icon: CupertinoIcons.home,
+                      selectedIcon: CupertinoIcons.house_fill,
+                      label: 'Home',
+                    ),
+                    _buildNavItem(
+                      index: 1,
+                      icon: CupertinoIcons.cart,
+                      selectedIcon: CupertinoIcons.cart_fill,
+                      label: 'Cart',
+                    ),
+                    _buildNavItem(
+                      index: 2,
+                      icon: Icons.receipt_long_outlined,
+                      selectedIcon: Icons.receipt_long,
+                      label: 'History',
+                    ),
+                    _buildNavItem(
+                      index: 3,
+                      icon: CupertinoIcons.person,
+                      selectedIcon: CupertinoIcons.person_fill,
+                      label: 'Profile',
+                    ),
+                  ],
                 ),
               ),
             ),

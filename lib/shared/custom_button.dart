@@ -35,36 +35,31 @@ class _CustomButtonState extends State<CustomButton> {
 
   @override
   Widget build(BuildContext context) {
-    Color? ColorText =
-        widget.textColor ?? (widget.color != null ? Colors.white : null);
-    return SizedBox(
-      width: widget.width,
-      height: widget.height ?? 48,
-      child: Row(
-        children: [
-          ElevatedButton(
-            onPressed: widget.onPressed,
-            style: ElevatedButton.styleFrom(
-              iconColor: Colors.white,
-              backgroundColor: widget.color ?? AppColors.primary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(widget.radius ?? 14),
-              ),
-            ),
-
-            child: CustomText(
-              text: widget.text,
-              color: ColorText,
-              fontweight: FontWeight.bold,
-              fontsize: 16,
-              icon: widget.icon,
-              iconWidget: widget.iconWidget,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: widget.height ?? 50),
+      child: SizedBox(
+        width: widget.width,
+        child: ElevatedButton(
+          onPressed: widget.onPressed,
+          style: ElevatedButton.styleFrom(
+            iconColor: widget.textColor ?? Colors.white,
+            backgroundColor: widget.color ?? AppColors.primary,
+            foregroundColor: widget.textColor ?? Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(widget.radius ?? 14),
             ),
           ),
-        ],
+
+          child: CustomText(
+            text: widget.text,
+            fontweight: FontWeight.w600,
+            fontsize: 16,
+            icon: widget.icon,
+            iconWidget: widget.iconWidget,
+          ),
+        ),
       ),
     );
   }
